@@ -25,17 +25,8 @@ print_warn "Manjaro may ship an older version of Hyprland."
 print_warn "If you encounter config errors, check: https://wiki.hyprland.org/Configuring/"
 echo ""
 
-# ── Packages via pamac ────────────────────────────────────────────
+# ── Packages ────────────────────────────────────────────
 print_step "Installing packages..."
-pamac install --no-confirm \
-    hyprland hyprlock swaybg xdg-desktop-portal-hyprland \
-    qt5-wayland qt6-wayland waybar dunst libnotify kitty wofi \
-    pipewire pipewire-pulse wireplumber pavucontrol \
-    wl-clipboard cliphist grim slurp polkit-gnome playerctl \
-    ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji \
-    papirus-icon-theme blueman network-manager-applet \
-    qt6ct kvantum tlp thunar firefox networkmanager brightnessctl swayosd \
-    grimblast-git bibata-cursor-theme wlogout 2>/dev/null || \
 sudo pacman -Syu --needed --noconfirm \
     hyprland hyprlock swaybg xdg-desktop-portal-hyprland \
     qt5-wayland qt6-wayland waybar dunst libnotify kitty wofi \
@@ -43,8 +34,31 @@ sudo pacman -Syu --needed --noconfirm \
     wl-clipboard cliphist grim slurp polkit-gnome playerctl \
     ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji \
     papirus-icon-theme blueman network-manager-applet \
-    qt6ct kvantum tlp thunar firefox networkmanager brightnessctl swayosd
+    qt6ct kvantum tlp thunar firefox networkmanager brightnessctl swayosd \
+    git base-devel
 print_ok "Packages installed"
+
+# ── Packages from the AUR ─────────────────────────────────────────
+# pacman does not have these, so they are built here
+import_keys() {
+    # A signed package names the key of its author. Without that key the signature cannot be checked.
+    local key
+    for key in $(sed -n 's/^[[:space:]]*validpgpkeys = //p' .SRCINFO); do
+        gpg --list-keys "$key" &>/dev/null || \
+            gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys "$key" || return 1
+    done
+}
+for p in wlogout grimblast-git bibata-cursor-theme-bin; do
+    pacman -Q "$p" &>/dev/null && continue
+    print_step "Building $p..."
+    BUILD_DIR="$(mktemp -d)"
+    if git clone --depth 1 "https://aur.archlinux.org/$p.git" "$BUILD_DIR" && \
+        (cd "$BUILD_DIR" && import_keys && makepkg -si --needed --noconfirm); then
+        print_ok "$p installed"
+    else
+        print_warn "$p could not be installed. Try later: pamac build $p"
+    fi
+done
 
 # ── Services ──────────────────────────────────────────────────────
 systemctl --user enable --now pipewire pipewire-pulse wireplumber 2>/dev/null || true

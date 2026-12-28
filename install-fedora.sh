@@ -28,7 +28,7 @@ print_ok "Fedora detected"
 
 # ── Add Hyprland COPR ─────────────────────────────────────────────
 print_step "Adding Hyprland COPR repository..."
-sudo dnf copr enable -y solopasha/hyprland
+sudo dnf copr enable -y lionheartp/Hyprland
 sudo dnf copr enable -y erikreider/swayosd
 print_ok "COPRs added"
 
@@ -75,13 +75,13 @@ print_ok "Packages installed"
 # ── Build wlogout from source ─────────────────────────────────────
 print_step "Building wlogout from source..."
 if ! command -v wlogout &>/dev/null; then
-    sudo dnf install -y cmake wayland-devel gtk-layer-shell-devel \
-        wayland-protocols-devel git
-    git clone https://github.com/ArtsyMacaw/wlogout.git /tmp/wlogout
-    cd /tmp/wlogout
-    cmake -B build && cmake --build build
-    sudo cmake --install build
-    cd -
+    sudo dnf install -y meson gcc scdoc gtk3-devel gtk-layer-shell-devel git
+    # A new folder each time, so that a second try is not stopped by what the first one left
+    BUILD_DIR="$(mktemp -d)"
+    git clone --depth 1 https://github.com/ArtsyMacaw/wlogout.git "$BUILD_DIR"
+    meson setup "$BUILD_DIR/build" "$BUILD_DIR"
+    meson compile -C "$BUILD_DIR/build"
+    sudo meson install -C "$BUILD_DIR/build" --no-rebuild
     print_ok "wlogout built and installed"
 else
     print_ok "wlogout already installed"
@@ -91,8 +91,9 @@ fi
 print_step "Installing grimblast..."
 if ! command -v grimblast &>/dev/null; then
     sudo dnf install -y hyprland-contrib 2>/dev/null || \
-    (git clone https://github.com/hyprwm/contrib.git /tmp/hypr-contrib && \
-     sudo install -m755 /tmp/hypr-contrib/grimblast/grimblast /usr/local/bin/)
+    (CONTRIB_DIR="$(mktemp -d)" && \
+     git clone --depth 1 https://github.com/hyprwm/contrib.git "$CONTRIB_DIR" && \
+     sudo install -m755 "$CONTRIB_DIR/grimblast/grimblast" /usr/local/bin/)
     print_ok "grimblast installed"
 fi
 

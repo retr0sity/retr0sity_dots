@@ -68,37 +68,32 @@ sudo zypper install -y \
     thunar \
     MozillaFirefox \
     NetworkManager-tui \
-    brightnessctl
+    brightnessctl \
+    wlogout
 
 print_ok "Packages installed"
-
-# ── wlogout from source ───────────────────────────────────────────
-print_step "Building wlogout..."
-if ! command -v wlogout &>/dev/null; then
-    sudo zypper install -y cmake gtk-layer-shell-devel wayland-devel git
-    git clone https://github.com/ArtsyMacaw/wlogout.git /tmp/wlogout
-    cd /tmp/wlogout && cmake -B build && cmake --build build
-    sudo cmake --install build && cd -
-    print_ok "wlogout installed"
-fi
 
 # ── swayosd from source ──────────────────────────────────────────────
 print_step "Building swayosd..."
 if ! command -v swayosd-server &>/dev/null; then
-    sudo zypper install -y gtk4-devel libadwaita-devel wayland-devel git cargo
-    git clone https://github.com/ErikReider/SwayOSD.git /tmp/swayosd
-    cd /tmp/swayosd && cargo build --release
-    sudo install -m755 target/release/swayosd-server /usr/local/bin/
-    sudo install -m755 target/release/swayosd-client /usr/local/bin/
-    cd -
+    sudo zypper install -y git cargo gcc meson sassc glib2-devel gtk4-devel gtk4-layer-shell-devel \
+        libpulse-devel libinput-devel libevdev-devel systemd-devel dbus-1-devel
+    # A new folder each time, so that a second try is not stopped by what the first one left
+    BUILD_DIR="$(mktemp -d)"
+    git clone --depth 1 https://github.com/ErikReider/SwayOSD.git "$BUILD_DIR"
+    meson setup "$BUILD_DIR/build" "$BUILD_DIR" --buildtype release --prefix /usr
+    meson compile -C "$BUILD_DIR/build"
+    sudo meson install -C "$BUILD_DIR/build" --no-rebuild
     print_ok "swayosd installed"
 fi
 
 # ── grimblast ─────────────────────────────────────────────────────
 print_step "Installing grimblast..."
 if ! command -v grimblast &>/dev/null; then
-    git clone https://github.com/hyprwm/contrib.git /tmp/hypr-contrib
-    sudo install -m755 /tmp/hypr-contrib/grimblast/grimblast /usr/local/bin/
+    sudo zypper install -y git
+    CONTRIB_DIR="$(mktemp -d)"
+    git clone --depth 1 https://github.com/hyprwm/contrib.git "$CONTRIB_DIR"
+    sudo install -m755 "$CONTRIB_DIR/grimblast/grimblast" /usr/local/bin/
     print_ok "grimblast installed"
 fi
 
@@ -124,6 +119,10 @@ done
 # The network button in the bar starts this script
 sudo install -Dm755 "$SCRIPT_DIR/scripts/nmtui-dark" /usr/local/bin/nmtui-dark
 print_ok "Installed nmtui-dark"
+
+# openSUSE keeps the password window in another folder
+AGENT="$(rpm -ql polkit-gnome | grep 'authentication-agent-1$' | head -1)"
+sed -i "s|/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1|$AGENT|" "$HOME/.config/hypr/hyprland.conf"
 
 sed -i "s|/home/hotzas|/home/$USER|g" \
     "$HOME/.config/hypr/hyprland.conf" \
