@@ -28,7 +28,7 @@ print_ok "Fedora detected"
 
 # ── Add Hyprland COPR ─────────────────────────────────────────────
 print_step "Adding Hyprland COPR repository..."
-sudo dnf copr enable -y solopasha/hyprland
+sudo dnf copr enable -y lionheartp/Hyprland
 sudo dnf copr enable -y erikreider/swayosd
 print_ok "COPRs added"
 

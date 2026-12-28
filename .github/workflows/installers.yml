@@ -1,0 +1,39 @@
+name: Installers
+
+# Really runs every install script, each in a fresh copy of its own distribution. Also once a month, because
+# packages get other names and sources disappear without any change here.
+on:
+  pull_request:
+    paths: ['install*.sh', 'scripts/**', 'ci/try-installer.sh', '.github/workflows/installers.yml']
+  schedule:
+    - cron: '0 5 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    name: ${{ matrix.script }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { script: install.sh, image: 'archlinux:latest', prepare: 'pacman -Syu --noconfirm sudo' }
+          - { script: install-endeavouros.sh, image: 'archlinux:latest', prepare: 'pacman -Syu --noconfirm sudo' }
+          - { script: install-manjaro.sh, image: 'manjarolinux/base:latest', prepare: 'pacman -Syu --noconfirm sudo' }
+          - { script: install-fedora.sh, image: 'fedora:latest', prepare: 'dnf install -y sudo' }
+          - { script: install-opensuse.sh, image: 'opensuse/tumbleweed:latest', prepare: 'zypper --non-interactive install sudo' }
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker run --rm -v "$PWD:/dots:ro" "$IMAGE" sh -c "$PREPARE && bash /dots/ci/try-installer.sh $SCRIPT"
+        env:
+          IMAGE: ${{ matrix.image }}
+          PREPARE: ${{ matrix.prepare }}
+          SCRIPT: ${{ matrix.script }}
