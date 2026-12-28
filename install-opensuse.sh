@@ -37,10 +37,11 @@ print_ok "Repository added"
 print_step "Installing packages..."
 sudo zypper install -y \
     hyprland \
+    hyprlock \
     swaybg \
     xdg-desktop-portal-hyprland \
     libqt5-qtwayland \
-    qt6-qtwayland \
+    qt6-wayland \
     waybar \
     dunst \
     libnotify4 \
@@ -51,12 +52,13 @@ sudo zypper install -y \
     wireplumber \
     pavucontrol \
     wl-clipboard \
+    cliphist \
     grim \
     slurp \
     polkit-gnome \
     playerctl \
     jetbrains-mono-fonts \
-    noto-fonts \
+    google-noto-sans-fonts \
     papirus-icon-theme \
     blueman \
     NetworkManager-applet \
@@ -64,7 +66,8 @@ sudo zypper install -y \
     kvantum-qt6 \
     tlp \
     thunar \
-    firefox \
+    MozillaFirefox \
+    NetworkManager-tui \
     brightnessctl
 
 print_ok "Packages installed"
@@ -117,6 +120,10 @@ for d in hypr waybar dunst kitty wofi wlogout; do
         cp -r "$SCRIPT_DIR/$d/"* "$HOME/.config/$d/" && \
         print_ok "Installed ~/.config/$d"
 done
+
+# The network button in the bar starts this script
+sudo install -Dm755 "$SCRIPT_DIR/scripts/nmtui-dark" /usr/local/bin/nmtui-dark
+print_ok "Installed nmtui-dark"
 
 sed -i "s|/home/hotzas|/home/$USER|g" \
     "$HOME/.config/hypr/hyprland.conf" \

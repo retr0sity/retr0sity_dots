@@ -28,22 +28,22 @@ echo ""
 # ── Packages via pamac ────────────────────────────────────────────
 print_step "Installing packages..."
 pamac install --no-confirm \
-    hyprland swaybg xdg-desktop-portal-hyprland \
+    hyprland hyprlock swaybg xdg-desktop-portal-hyprland \
     qt5-wayland qt6-wayland waybar dunst libnotify kitty wofi \
     pipewire pipewire-pulse wireplumber pavucontrol \
     wl-clipboard cliphist grim slurp polkit-gnome playerctl \
     ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji \
     papirus-icon-theme blueman network-manager-applet \
-    qt6ct kvantum tlp thunar firefox brightnessctl \
-    grimblast-git bibata-cursor-theme wlogout swayosd-git swayosd-git 2>/dev/null || \
+    qt6ct kvantum tlp thunar firefox networkmanager brightnessctl swayosd \
+    grimblast-git bibata-cursor-theme wlogout 2>/dev/null || \
 sudo pacman -Syu --needed --noconfirm \
-    hyprland swaybg xdg-desktop-portal-hyprland \
+    hyprland hyprlock swaybg xdg-desktop-portal-hyprland \
     qt5-wayland qt6-wayland waybar dunst libnotify kitty wofi \
     pipewire pipewire-pulse wireplumber pavucontrol \
     wl-clipboard cliphist grim slurp polkit-gnome playerctl \
     ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji \
     papirus-icon-theme blueman network-manager-applet \
-    qt6ct kvantum tlp thunar firefox
+    qt6ct kvantum tlp thunar firefox networkmanager brightnessctl swayosd
 print_ok "Packages installed"
 
 # ── Services ──────────────────────────────────────────────────────
@@ -64,6 +64,10 @@ for d in hypr waybar dunst kitty wofi wlogout; do
         cp -r "$SCRIPT_DIR/$d/"* "$HOME/.config/$d/" && \
         print_ok "Installed ~/.config/$d"
 done
+
+# The network button in the bar starts this script
+sudo install -Dm755 "$SCRIPT_DIR/scripts/nmtui-dark" /usr/local/bin/nmtui-dark
+print_ok "Installed nmtui-dark"
 
 sed -i "s|/home/hotzas|/home/$USER|g" \
     "$HOME/.config/hypr/hyprland.conf" \
