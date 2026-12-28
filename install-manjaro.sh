@@ -40,12 +40,20 @@ print_ok "Packages installed"
 
 # ── Packages from the AUR ─────────────────────────────────────────
 # pacman does not have these, so they are built here
+import_keys() {
+    # A signed package names the key of its author. Without that key the signature cannot be checked.
+    local key
+    for key in $(sed -n 's/^[[:space:]]*validpgpkeys = //p' .SRCINFO); do
+        gpg --list-keys "$key" &>/dev/null || \
+            gpg --batch --keyserver hkps://keyserver.ubuntu.com --recv-keys "$key" || return 1
+    done
+}
 for p in wlogout grimblast-git bibata-cursor-theme-bin; do
     pacman -Q "$p" &>/dev/null && continue
     print_step "Building $p..."
     BUILD_DIR="$(mktemp -d)"
     if git clone --depth 1 "https://aur.archlinux.org/$p.git" "$BUILD_DIR" && \
-        (cd "$BUILD_DIR" && makepkg -si --needed --noconfirm); then
+        (cd "$BUILD_DIR" && import_keys && makepkg -si --needed --noconfirm); then
         print_ok "$p installed"
     else
         print_warn "$p could not be installed. Try later: pamac build $p"
