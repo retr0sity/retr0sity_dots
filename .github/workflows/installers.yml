@@ -29,7 +29,7 @@ jobs:
           - { script: install-endeavouros.sh, image: 'archlinux:latest', prepare: 'pacman -Syu --noconfirm sudo' }
           - { script: install-manjaro.sh, image: 'manjarolinux/base:latest', prepare: 'pacman -Syu --noconfirm sudo' }
           - { script: install-fedora.sh, image: 'fedora:latest', prepare: 'dnf install -y sudo' }
-          - { script: install-opensuse.sh, image: 'opensuse/tumbleweed:latest', prepare: 'zypper --non-interactive install sudo' }
+          - { script: install-opensuse.sh, image: 'opensuse/tumbleweed:latest', prepare: 'zypper --non-interactive install --force-resolution sudo diffutils' }
     steps:
       - uses: actions/checkout@v7
       - run: docker run --rm -v "$PWD:/dots:ro" "$IMAGE" sh -c "$PREPARE && bash /dots/ci/try-installer.sh $SCRIPT"
