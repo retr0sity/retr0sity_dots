@@ -27,8 +27,9 @@ elif command -v yay &>/dev/null; then AUR_HELPER="yay"
 else
     print_warn "No AUR helper found. Installing yay..."
     sudo pacman -S --needed --noconfirm git base-devel
-    git clone https://aur.archlinux.org/yay.git /tmp/yay
-    cd /tmp/yay && makepkg -si --noconfirm && cd -
+    BUILD_DIR="$(mktemp -d)"
+    git clone --depth 1 https://aur.archlinux.org/yay.git "$BUILD_DIR"
+    (cd "$BUILD_DIR" && makepkg -si --noconfirm)
     AUR_HELPER="yay"
 fi
 print_ok "AUR helper: $AUR_HELPER"
