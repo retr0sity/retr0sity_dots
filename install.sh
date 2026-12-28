@@ -66,6 +66,7 @@ done
 print_step "Installing pacman packages..."
 PACMAN_PKGS=(
     hyprland
+    hyprlock
     swaybg
     xdg-desktop-portal-hyprland
     qt5-wayland
@@ -94,9 +95,11 @@ PACMAN_PKGS=(
     qt6ct
     kvantum
     tlp
-    firefox \
-    thunar \
+    firefox
+    thunar
+    networkmanager
     brightnessctl
+    swayosd
 )
 
 sudo pacman -Syu --needed --noconfirm "${PACMAN_PKGS[@]}"
@@ -135,6 +138,10 @@ for d in "${DIRS[@]}"; do
         print_ok "Installed ~/.config/$d"
     fi
 done
+
+# The network button in the bar starts this script
+sudo install -Dm755 "$SCRIPT_DIR/scripts/nmtui-dark" /usr/local/bin/nmtui-dark
+print_ok "Installed nmtui-dark"
 
 # ── Set username in configs ───────────────────────────────────────
 print_step "Configuring for user: $USER..."

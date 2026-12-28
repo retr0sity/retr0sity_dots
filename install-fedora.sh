@@ -29,12 +29,14 @@ print_ok "Fedora detected"
 # ── Add Hyprland COPR ─────────────────────────────────────────────
 print_step "Adding Hyprland COPR repository..."
 sudo dnf copr enable -y solopasha/hyprland
-print_ok "COPR added"
+sudo dnf copr enable -y erikreider/swayosd
+print_ok "COPRs added"
 
 # ── Install packages ──────────────────────────────────────────────
 print_step "Installing packages..."
 sudo dnf install -y \
     hyprland \
+    hyprlock \
     swaybg \
     xdg-desktop-portal-hyprland \
     qt5-qtwayland \
@@ -45,14 +47,14 @@ sudo dnf install -y \
     kitty \
     wofi \
     pipewire \
-    pipewire-pulse \
+    pipewire-pulseaudio \
     wireplumber \
     pavucontrol \
     wl-clipboard \
     cliphist \
     grim \
     slurp \
-    polkit-gnome \
+    mate-polkit \
     playerctl \
     jetbrains-mono-fonts \
     google-noto-fonts-common \
@@ -62,9 +64,11 @@ sudo dnf install -y \
     qt6ct \
     kvantum \
     tlp \
-    thunar \
+    Thunar \
     firefox \
-    brightnessctl
+    NetworkManager-tui \
+    brightnessctl \
+    swayosd
 
 print_ok "Packages installed"
 
@@ -115,6 +119,13 @@ for d in hypr waybar dunst kitty wofi wlogout; do
         print_ok "Installed ~/.config/$d"
     fi
 done
+
+# The network button in the bar starts this script
+sudo install -Dm755 "$SCRIPT_DIR/scripts/nmtui-dark" /usr/local/bin/nmtui-dark
+print_ok "Installed nmtui-dark"
+
+# Fedora no longer has polkit-gnome
+sed -i "s|/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1|/usr/libexec/polkit-mate-authentication-agent-1|" "$HOME/.config/hypr/hyprland.conf"
 
 sed -i "s|/home/hotzas|/home/$USER|g" \
     "$HOME/.config/hypr/hyprland.conf" \

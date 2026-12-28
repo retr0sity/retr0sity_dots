@@ -1,5 +1,4 @@
 // Tests for the settings and the install scripts. Run with: node --test tests/dots.test.js
-// A test marked "todo" describes a known bug: it is reported, but does not fail the run.
 const { test } = require('node:test'), assert = require('node:assert/strict');
 const fs = require('fs'), path = require('path');
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
@@ -9,7 +8,7 @@ const hypr = read('hypr/hyprland.conf');
 // Without comments, but keep // inside texts such as addresses
 const plain = (jsonc) => jsonc.replace(/("(?:\\.|[^"\\])*")|\/\/.*|\/\*[\s\S]*?\*\//g, (_, text) => text ?? '').replace(/,(\s*[}\]])/g, '$1');
 
-const missing = (program) => installers.filter((file) => !new RegExp(`(^|[\\s/])${program}`, 'm').test(read(file).replace(/^\s*(#|print_).*$/gm, '')));
+const missing = (program) => installers.filter((file) => !new RegExp(`(^|[\\s/])${program}`, 'im').test(read(file).replace(/^\s*(#|print_).*$/gm, '')));
 
 test('the waybar settings can be read, and every module in the bar is known', () => {
   const bar = JSON.parse(plain(read('waybar/config.jsonc')));
@@ -43,7 +42,9 @@ test('every install script installs the basics and copies every folder', () => {
   for (const file of installers) assert.match(read(file), /hypr waybar dunst kitty wofi wlogout/);
 });
 
-test('swayosd is installed everywhere', { todo: 'the volume and brightness keys need it' }, () => assert.deepEqual(missing('swayosd'), []));
-test('cliphist is installed everywhere', { todo: 'Super+V needs it' }, () => assert.deepEqual(missing('cliphist'), []));
-test('hyprlock is installed everywhere', { todo: 'the Lock button needs it' }, () => assert.deepEqual(missing('hyprlock'), []));
-test('nmtui-dark is installed everywhere', { todo: 'a click on the network in the bar needs it' }, () => assert.deepEqual(missing('nmtui-dark'), []));
+test('swayosd is installed everywhere', () => assert.deepEqual(missing('swayosd'), []));
+test('cliphist is installed everywhere', () => assert.deepEqual(missing('cliphist'), []));
+test('hyprlock is installed everywhere', () => assert.deepEqual(missing('hyprlock'), []));
+test('nmtui-dark is installed everywhere, for the network button in the bar', () => {
+  for (const file of installers) assert.match(read(file), /^sudo install -Dm755 "\$SCRIPT_DIR\/scripts\/nmtui-dark" \/usr\/local\/bin\/nmtui-dark$/m, file);
+});
